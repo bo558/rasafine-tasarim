@@ -8,13 +8,13 @@ const SIZE_CHARTS = {
   dizCevresi: {
     label: 'Diz çevresi', unit: 'cm', min: 30, max: 60, start: 42,
     how: 'Dizin hafif bükülüyken (yaklaşık 30°), diz kapağının tam ortasından çevreyi ölç.',
-    bands: [{ n: 'S', min: 34, max: 39 }, { n: 'M', min: 40, max: 45 }, { n: 'L', min: 46, max: 49 }, { n: 'XL', min: 50, max: 55 }],
-    between: 'İki beden arasındaysan diz çevrene en yakın aralığı seç. Daha sıkı olsun diye küçük beden alman önerilmez.'
+    bands: [{ n: 'S', min: 34, max: 38 }, { n: 'M', min: 39, max: 44 }, { n: 'L', min: 45, max: 49 }, { n: 'XL', min: 50, max: 55 }],
+    between: 'İki beden arasında kalırsan, daha güçlü destek için küçük bedeni seç.'
   },
   kilo: {
     label: 'Kilon', unit: 'kg', min: 40, max: 110, start: 65,
     how: 'Korse bedeni kilo aralığına göre veriliyor.',
-    bands: [{ n: 'S/M', min: 45, max: 69 }, { n: 'L/XL', min: 70, max: 84 }, { n: '2XL/3XL', min: 85, max: 99 }]
+    bands: [{ n: 'S/M', min: 45, max: 69 }, { n: 'L/XL', min: 70, max: 84 }, { n: '2/3XL', min: 85, max: 99 }]
   },
   ayakNo: {
     label: 'Ayak numaran', unit: 'numara', min: 34, max: 48, start: 39,
@@ -61,7 +61,7 @@ const PRODUCTS = [
       { img: 'img/p-s4.jpg', t: 'Yanları sık, birkaç adım atıp ayarı kontrol et.' }
     ],
     faq: [
-      ['Hangi bedeni almalıyım?', 'Diz kapağının ortasından çevreni ölç: S 34–39, M 40–45, L 46–49, XL 50–55 cm. Yaşa göre değil, ölçüye göre seçilir.'],
+      ['Hangi bedeni almalıyım?', 'Diz kapağının ortasından çevreni ölç: S 34–38, M 39–44, L 45–49, XL 50–55 cm. İki beden arasında kalırsan daha güçlü destek için küçük bedeni seç. Yaşa göre değil, ölçüye göre seçilir.'],
       ['Sağ dize mi sol dize mi?', 'İki dizde de kullanılır; ayrı sağ/sol seçeneği yoktur.'],
       ['Diz kapağı neden açık?', 'Diz kapağının çevresi sarılırken ön yüzü serbest kalsın diye.'],
       ['Yanlarda destek var mı?', 'Yanlarda esnek yaylar bulunuyor.'],
@@ -188,11 +188,24 @@ const PRODUCTS = [
         { title: '3’lü Paket', n: 3, price: 1950, sub: '3 adet termal bel korsesi' }
       ]
     },
-    card: 'img/r-korse-1.jpg', gallery: r('korse', 1, 2, 3, 4, 5, 6),
-    colors: [{ n: 'Siyah', hex: '#161616', off: [] }], sizes: ['S/M', 'L/XL', '2XL/3XL'],
-    facts: { 'Kapama': 'Fermuar + agraf', 'Gövde': 'Balenli, uzun', 'Kumaş': 'Termal', 'Beden': 'S/M, L/XL, 2XL/3XL', 'Pakette': '1 adet' },
+    card: 'img/c-korse-1.jpg', gallery: ['img/c-korse-1.jpg', 'img/c-korse-5.jpg', 'img/c-korse-4.jpg', 'img/c-korse-6.jpg', 'img/c-korse-2.jpg'],
+    colors: [{ n: 'Siyah', hex: '#161616', off: [] }], sizes: ['S/M', 'L/XL', '2/3XL'],
+    facts: { 'Model': 'Askısız bel korsesi', 'Kapama': 'İçte agraf, dışta fermuar', 'Gövde': 'Balenli, uzun', 'Kumaş': 'Termal', 'Beden': 'S/M, L/XL, 2/3XL', 'Pakette': '1 adet' },
     under: 'Kıyafet altında kullanılır', adjust: 'Agraf sırasıyla ayarlanır',
-    faq: [['Bedenimi nasıl seçerim?', 'S/M 45–69 kg, L/XL 70–84 kg, 2XL/3XL 85–99 kg.']]
+    faq: [['Bedenimi nasıl seçerim?', 'S/M 45–69 kg, L/XL 70–84 kg, 2/3XL 85–99 kg. Yelek korse ile aynı beden tablosu.']]
+  },
+  {
+    id: 'yelek-korse', region: 'bel', build: 'korse', pending: true,
+    name: 'Bel Toparlayıcı Fitness Yelek Korsesi', short: 'Fitness yelek korsesi',
+    line: 'Geniş omuz askılı; dışta agraflı panel ve içte fermuarlı çift kapamalı termal korse.',
+    price: null, chart: 'kilo',
+    card: 'img/r-korse-1.jpg', gallery: ['img/r-korse-1.jpg', 'img/r-korse-3.jpg', 'img/r-korse-4.jpg', 'img/r-korse-5.jpg', 'img/r-korse-6.jpg'],
+    colors: [{ n: 'Siyah', hex: '#161616', off: [] }], sizes: [], sizeNames: ['S/M', 'L/XL', '2/3XL'],
+    facts: { 'Model': 'Askılı yelek korse', 'Kapama': 'Dışta agraflı panel, içte fermuar', 'Omuz': 'Geniş omuz askıları', 'Kumaş': 'Termal iç yüzey', 'Beden': 'S/M, L/XL, 2/3XL', 'Pakette': 'Onay bekliyor' },
+    under: 'Onay bekliyor', adjust: 'Agraf sırasıyla ayarlanır',
+    features: [['Çift kapama', 'Önce içteki fermuar kapatılır, ardından dıştaki agraflı panel sıkılığı ayarlar.'], ['Geniş omuz askıları', 'Gövdeyle birlikte dengeli durmasına yardımcı olur.'], ['Termal iç yüzey', 'Balenli, uzun gövdeli yapı.']],
+    steps2: ['Korseyi yelek gibi giy, omuz askılarını yerleştir.', 'Önce içteki fermuarı kapat.', 'Dıştaki agraflı paneli rahat hissettiğin sıraya kadar kapat.'],
+    faq: [['Fiyatı ne zaman belli olacak?', 'Marka onayından sonra bu sayfaya eklenecek. Haber almak için WhatsApp’tan yazabilirsin.'], ['Bedenimi nasıl seçerim?', 'S/M 45–69 kg, L/XL 70–84 kg, 2/3XL 85–99 kg. Termal bel korsesiyle aynı beden tablosu.'], ['Termal bel korsesinden farkı ne?', 'Yelek korse omuz askılıdır; bel korsesi askısızdır. İkisi ayrı üründür.']]
   }
 ];
 

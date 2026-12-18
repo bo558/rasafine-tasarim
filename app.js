@@ -21,6 +21,7 @@
   const save = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} };
   const lineTotal = l => (l.price + (l.addon ? l.addon.price : 0)) * l.qty;
 
+  let payMode = 'card';
   function renderCart() {
     const count = cart.reduce((a, l) => a + (l.n + (l.addon ? 1 : 0)) * l.qty, 0);
     const c = $('#cartCount'); c.textContent = count; c.hidden = !count;
@@ -54,8 +55,10 @@
     foot.innerHTML = `${saved > 0 ? `<div class="total-save"><span>Paket avantajın</span><strong>${tl(saved)}</strong></div>` : ''}
       <div class="total"><span>Ara toplam</span><strong>${tl(total)}</strong></div>
       <p class="small">${cart.some(l => l.ship) ? '<b>Ücretsiz kargo.</b> Teslim tarihi ödeme adımında gösterilir.' : 'Kargo ücreti ve teslim tarihi ödeme adımında gösterilir.'}</p>
-      <button type="button" class="btn btn-primary btn-block" id="checkout">Ödemeye geç</button>
-      <p class="small boundary" id="boundary" hidden>Prototip burada biter. Gerçek sitede bu düğme Shopify ödeme sayfasını açar; sipariş oluşturulmadı.</p>`;
+      <div class="paymode" role="group" aria-label="Ödeme yöntemi"><button type="button" data-pay="card" aria-pressed="${payMode !== 'cod'}">Kartla öde</button><button type="button" data-pay="cod" aria-pressed="${payMode === 'cod'}">Kapıda ödeme</button></div>
+      ${payMode === 'cod' ? '<p class="small">Ödeme teslimatta yapılır. Kapıda ödeme hizmet bedeli teyit edilince burada ayrıca gösterilecek; şimdilik tutara eklenmedi.</p>' : ''}
+      <button type="button" class="btn btn-primary btn-block" id="checkout">${payMode === 'cod' ? 'Siparişi tamamla · Kapıda ödeme' : 'Ödemeye geç'}</button>
+      <p class="small boundary" id="boundary" hidden>Prototip burada biter. Gerçek sitede bu düğme ${payMode === 'cod' ? 'kapıda ödemeli siparişi oluşturur' : 'Shopify ödeme sayfasını açar'}; şimdi sipariş oluşturulmadı.</p>`;
   }
 
   function addToCart(line) {
@@ -213,6 +216,7 @@
   const ICON = {
     iade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"/></svg>',
     kargo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z"/></svg>',
+    kapida: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 10v4M17.5 10v4"/></svg>',
     kart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>',
     soru: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.5 19zM9 10h6M9 13.5h4"/></svg>'
   };
@@ -497,7 +501,7 @@
     bileklik: ['Çapraz cırt bantla ayarlanır', 'Parmak ucu açık', 'Tek beden, 36–44 numara'],
     'ayak-corabi': ['Parmak ucu açık örgü', 'Tek beden, 36–44 numara', 'Pakette 2 adet'],
     dirseklik: ['Esnek tüp örgü', 'Boy 20 cm, düz genişlik 11,5 cm', 'Pakette 2 adet'],
-    korse: ['Fermuar ve agraflı çift kapama', 'Balenli uzun gövde', 'S/M’den 2XL/3XL’e üç beden']
+    korse: ['Fermuar ve agraflı çift kapama', 'Balenli uzun gövde', 'S/M’den 2/3XL’e üç beden']
   };
   const ratingLine = p => { const r = RATINGS[p.id]; return r ? `<button type="button" class="rating-line" data-jump="yorum">${stars(r.score)}<b>${num(r.score)}</b><span>${r.total} değerlendirme · Trendyol</span></button>` : ''; };
   function snippet(p) {
@@ -570,6 +574,7 @@
       <ol class="simple-steps">${p.steps2.map(t => `<li>${t}</li>`).join('')}</ol>
       <dl class="specs">${Object.entries(p.facts).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     </section>
+    ${p.chart ? `<section class="wrap block narrow" id="olcu" style="padding-top:0"><h2>Ölçü ve beden</h2><p>${SIZE_CHARTS[p.chart].how}</p><table class="size-table"><thead><tr><th>Beden</th><th>${SIZE_CHARTS[p.chart].label} (${SIZE_CHARTS[p.chart].unit})</th></tr></thead><tbody>${SIZE_CHARTS[p.chart].bands.map(b => `<tr><td>${b.n}</td><td>${range(b)}</td></tr>`).join('')}</tbody></table></section>` : ''}
     <section class="wrap block narrow" id="sorular" style="padding-top:0"><h2>Sık sorulanlar</h2>${faq(p.faq)}</section>
     ${pdpReviews(p)}
     ${related(p)}`;
@@ -603,16 +608,17 @@
         <ul class="benefits d-only">${BENEFITS[p.id].map(t => `<li>${t}</li>`).join('')}</ul>
         <div class="price-row" aria-live="polite"><span class="price big">${tl(bar.price)}</span><span class="unit">${bar.n} ${NOUN[p.bundle.unit]}${bar.n > 1 ? `, adedi ${tl(perUnit(bar))}` : ''}</span>${saving(p, bar) > 0 ? `<span class="save-chip">${tl(saving(p, bar))} avantaj</span>` : ''}</div>
         <p class="small">KDV dahil.</p>
+        ${snippet(p)}
         ${sizeBox}
         <div class="buybox">
           ${bundlePicker(p, s)}
           <div id="buyAnchor">
             <button type="button" class="btn btn-primary btn-block btn-buy" data-add="${p.id}" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Stokta yok' : `Sepete ekle · ${tl(price)}`}</button>
+            ${p.soldOut ? '' : `<button type="button" class="btn btn-cod btn-block" data-cod="${p.id}">${ICON.kapida}<span>Şimdi Sipariş Ver – Kapıda Ödeme</span></button><p class="cod-note">Ödeme kapıda, teslimat sırasında yapılır. Kapıda ödeme hizmet bedeli teyit edilince burada gösterilecek.</p>`}
             ${p.soldOut ? `<a class="btn btn-block" href="${waText(`Merhaba, ${p.name} stoğa girince haber verir misiniz?`)}" target="_blank" rel="noopener">Gelince haber ver (WhatsApp)</a>` : ''}
           </div>
         </div>
         <ul class="benefits m-only">${BENEFITS[p.id].map(t => `<li>${t}</li>`).join('')}</ul>
-        ${snippet(p)}
         ${p.soldOut ? '' : `<ol class="timeline" aria-label="Teslimat adımları"><li><b>Sipariş</b><span>Ödeme onayı</span></li><li><b>1–2 iş günü</b><span>Hazırlık</span></li><li><b>1–5 iş günü</b><span>Teslimat (ort.)</span></li></ol>`}
         ${trustMini()}
         <div class="faq acc">
@@ -627,8 +633,8 @@
 
     <div class="wrap tabs">${vids ? '<button type="button" data-jump="video">Video</button>' : ''}<button type="button" data-jump="yorum">Yorumlar</button><button type="button" data-jump="ozellik">Özellikler</button>${p.chart || p.facts['Ölçü'] ? '<button type="button" data-jump="olcu">Ölçü</button>' : ''}${p.steps ? '<button type="button" data-jump="takma">Takılışı</button>' : ''}<button type="button" data-jump="sorular">Sorular</button></div>
 
-    ${vids}
     ${pdpReviews(p)}
+    ${vids}
 
     <section class="wrap block" id="ozellik">
       <h2>Yapısı</h2>
@@ -666,7 +672,7 @@
     let result = [];
     if (quiz.r === 'dizlik' && quiz.b) result = { bant: ['patella'], orgu: ['bambu-dizlik', 'jel-pedli-dizlik'], cevirme: ['cevirmeli-dizlik'] }[quiz.b].map(P);
     if (quiz.r === 'ayak-bilegi' && quiz.b) result = [P({ bant: 'bileklik', orgu: 'ayak-corabi', dirsek: 'dirseklik' }[quiz.b])];
-    if (quiz.r === 'bel') result = [P('korse')];
+    if (quiz.r === 'bel') result = [P('korse'), P('yelek-korse')];
     return `<article class="wrap block article">
       <h1>Dizlik nasıl seçilir ve ölçülür?</h1>
       <p class="lede">Önce neresi için ve nasıl bir yapı istediğine karar ver, sonra ölç. Bu sayfa ürün seçimine yardım eder; sağlık tavsiyesi değildir.</p>
@@ -911,8 +917,10 @@
       $('#slides').scrollLeft = 0;
       return;
     }
-    if (d.add) {
-      const p = P(d.add), s = sel(p.id), bar = p.bundle.bars[s.bar];
+    if (d.add || d.cod) {
+      payMode = d.cod ? 'cod' : 'card';
+      const pid = d.add || d.cod;
+      const p = P(pid), s = sel(p.id), bar = p.bundle.bars[s.bar];
       const units = Array.from({ length: bar.n }, (_, i) => unit(p, s, i));
       const fail = (msg, sel2) => { const err = $('#sizeError'); err.textContent = msg; err.hidden = false; const el = $(sel2); el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); };
       const bad = units.findIndex(u => !u.size || off(p, u.color, u.size));
@@ -927,6 +935,7 @@
       const items = [...new Set(names)].map(v => `${names.filter(x => x === v).length} × ${v}`);
       return addToCart({ id: p.id, title: bar.title, n: bar.n, items, price: bar.price, save: Math.max(0, saving(p, bar)), ship: !!bar.ship, addon, img: p.colors.find(c => c.n === s.color).img, qty: 1 });
     }
+    if (d.pay) { payMode = d.pay; renderCart(); const b = $(`[data-pay="${d.pay}"]`); if (b) b.focus(); return; }
     if (d.qty !== undefined) { const l = cart[+d.qty]; l.qty = Math.max(1, Math.min(10, l.qty + +d.d)); save(); renderCart(); $(`[data-qty="${d.qty}"][data-d="${d.d}"]`).focus(); return; }
     if (d.remove !== undefined) { cart.splice(+d.remove, 1); save(); renderCart(); $('#cart [data-close]').focus(); toast('Ürün sepetten çıkarıldı.'); return; }
     if ('notify' in d) return toast('Prototip: stok bildirimi kaydedilmedi.');

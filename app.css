@@ -798,3 +798,17 @@ button.hero-offer{background:none;border:0;padding:0;font:inherit;cursor:pointer
   .wa-fab{width:48px;height:48px}
   .wa-fab svg{width:28px;height:28px}
 }
+
+/* v10 (18.12.2026): yorumlar daha yukarıda, kapıda ödeme */
+.rating-line{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:8px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:1rem;text-align:left}
+.rating-line .stars{font-size:1.4rem}
+.rating-line b{font-size:1.15rem}
+.rating-line span:last-child{font-size:.9rem}
+.snip{margin:6px 0 14px}
+.btn-cod{margin-top:10px;min-height:56px;gap:10px;background:var(--ink);color:#fff;border-color:var(--ink);font-weight:800;border-radius:999px}
+.btn-cod:hover{background:#2b2420;border-color:#2b2420}
+.btn-cod svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cod-note{margin:8px 2px 0;font-size:.8125rem;line-height:1.45;color:var(--ink-2)}
+.paymode{display:flex;gap:8px;margin:10px 0}
+.paymode button{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-weight:700;cursor:pointer}
+.paymode button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
